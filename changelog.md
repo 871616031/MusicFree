@@ -8,6 +8,7 @@
 
 ### 新增
 
+- 支持设置横屏歌单图标排布
 - 支持关闭状态栏歌词的文字阴影（#783）
 - 支持调整状态栏歌词的横向位置（#783）
 - 支持状态栏歌词自动避开前置摄像头挖孔（#783）
@@ -16,6 +17,7 @@
 
 ### 变更
 
+- 横屏歌单支持 4/5/6 列及两列全列表
 - 优化了关闭移动网络播放后的提示，可以直接跳到设置开启（#784）
 - 插件做大量计算时，界面也不会卡住了
 - 插件不可用时，插件列表里会显示原因
@@ -49,6 +51,7 @@
 
 ### Added
 
+- Landscape playlist icon layout setting
 - Option to turn off the text shadow for status bar lyrics (#783)
 - Adjustable horizontal position for status bar lyrics (#783)
 - Status bar lyrics now skip around the front camera cutout (#783)
@@ -57,6 +60,7 @@
 
 ### Changed
 
+- Landscape playlists support 4/5/6-column icons or a two-column list
 - Clearer message when mobile data playback is off, with a button to open Settings (#784)
 - The app stays responsive even when a plugin is doing a lot of calculations
 - The plugin list now shows why a plugin is unavailable

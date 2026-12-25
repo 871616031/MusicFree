@@ -1779,7 +1779,15 @@
                 "cover": "封面",
                 "lyric": "歌词"
             },
-            "keepScreenAwake": "正在播放页保持屏幕常亮"
+            "keepScreenAwake": "正在播放页保持屏幕常亮",
+            "playlistLayout": "歌单图标排布",
+            "playlistLayoutHint": "横屏可选择原版一行 4 列、一行 5 列、一行 6 列或两列全列表；竖屏保持原版两列图标",
+            "playlistLayoutOption": {
+                "grid4": "原版一行 4 列",
+                "grid5": "一行 5 列",
+                "grid6": "一行 6 列",
+                "list": "全列表显示（两列）"
+            }
         },
         "appWidget": {
             "section": "桌面小部件",

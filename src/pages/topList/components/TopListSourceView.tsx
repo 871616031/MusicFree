@@ -11,11 +11,11 @@ import { Text } from '@/components/ui/Text';
 import { useHasCurrentMusic } from '@/core/player';
 import { space } from '@/design';
 import { useGutterExtra } from '@/hooks/useContentColumn';
-import { useFullWidthGridColumns } from '@/hooks/useFullWidthGridColumns';
-import { COVER_GRID_IDEAL_WIDTH } from '@/hooks/useGridColumns';
+import { usePlaylistCollectionLayout } from '@/hooks/usePlaylistCollectionLayout';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
 import { firstNonBlank } from '@/utils/text';
+import { PlaylistListRow } from '@/widgets/PlaylistListRow';
 
 import { useTopLists } from '../hooks/useTopLists';
 import { flattenGroups, type TopListRow } from '../lib/rows';
@@ -27,19 +27,34 @@ import type { PlaylistItemBase } from '@/types';
 function TopListCell({
     item,
     onPress,
+    listMode,
 }: {
     item: PlaylistItemBase;
     onPress: (item: PlaylistItemBase) => void;
+    listMode: boolean;
 }) {
     const t = useT();
+    const source = firstNonBlank(item.artwork, item.coverImg);
+    const title = firstNonBlank(item.title) ?? t('media.unknownTitle');
+    const subtitle = firstNonBlank(item.description);
+    if (listMode) {
+        return (
+            <PlaylistListRow
+                source={source}
+                title={title}
+                subtitle={subtitle}
+                onPress={() => onPress(item)}
+            />
+        );
+    }
     return (
         <MediaCard
-            fill
-            source={firstNonBlank(item.artwork, item.coverImg)}
+            source={source}
             fallbackIcon="list-music"
-            title={firstNonBlank(item.title) ?? t('media.unknownTitle')}
-            subtitle={firstNonBlank(item.description)}
+            title={title}
+            subtitle={subtitle}
             onPress={() => onPress(item)}
+            fill
         />
     );
 }
@@ -54,9 +69,10 @@ export function TopListSourceView({ plugin }: { plugin: Plugin }) {
     const insets = useSafeAreaInsets();
     const hasCurrent = useHasCurrentMusic();
     const { data, isLoading, isLoadingError, refetch } = useTopLists(plugin);
-    const { columns, onLayout: onGridLayout } = useFullWidthGridColumns(
-        COVER_GRID_IDEAL_WIDTH,
-    );
+    const { layout: collectionLayout, onLayout: onGridLayout } =
+        usePlaylistCollectionLayout();
+    const { columns, mode } = collectionLayout;
+    const listMode = mode === 'list';
     const rows = useMemo(() => flattenGroups(data, columns), [data, columns]);
 
     // MusicBar 在场时它承接底部安全区；缺席时列表自让出，避免最后一排被系统手势区遮挡
@@ -99,7 +115,7 @@ export function TopListSourceView({ plugin }: { plugin: Plugin }) {
             }
             // 补齐空格占位：末行不满时每格仍是 1/columns 宽，与上面的行对齐
             return (
-                <View style={styles.row}>
+                <View style={[styles.row, listMode && styles.listRow]}>
                     {Array.from({ length: columns }, (_, i) => {
                         const cell = item.items[i];
                         return (
@@ -108,6 +124,7 @@ export function TopListSourceView({ plugin }: { plugin: Plugin }) {
                                     <TopListCell
                                         item={cell}
                                         onPress={openTopList}
+                                        listMode={listMode}
                                     />
                                 ) : null}
                             </View>
@@ -116,7 +133,7 @@ export function TopListSourceView({ plugin }: { plugin: Plugin }) {
                 </View>
             );
         },
-        [openTopList, columns],
+        [openTopList, columns, listMode],
     );
 
     let content;
@@ -186,5 +203,8 @@ const styles = StyleSheet.create({
     },
     cell: {
         flex: 1,
+    },
+    listRow: {
+        paddingHorizontal: 0,
     },
 });

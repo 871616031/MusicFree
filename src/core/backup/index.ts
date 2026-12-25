@@ -211,6 +211,7 @@ const SETTINGS_WHITELIST: readonly Exclude<
     'basic.clickMusicInSearch',
     'basic.musicDetailAwake',
     'musicDetail.defaultView',
+    'interface.playlistLayout',
     'basic.useCelluarNetworkDownload',
     'basic.defaultDownloadQuality',
     'basic.downloadQualityOrder',

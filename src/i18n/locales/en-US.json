@@ -1921,7 +1921,15 @@
                 "cover": "Cover",
                 "lyric": "Lyrics"
             },
-            "keepScreenAwake": "Keep the screen on while now playing is open"
+            "keepScreenAwake": "Keep the screen on while now playing is open",
+            "playlistLayout": "Playlist icon layout",
+            "playlistLayoutHint": "Landscape: original 4 columns, 5 columns, 6 columns, or a two-column full list; portrait keeps the original two-column icons",
+            "playlistLayoutOption": {
+                "grid4": "Original 1 row × 4 columns",
+                "grid5": "1 row × 5 columns",
+                "grid6": "1 row × 6 columns",
+                "list": "Full list (2 columns)"
+            }
         },
         "appWidget": {
             "section": "Home screen widgets",

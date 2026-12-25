@@ -62,6 +62,8 @@ export interface ConfigSchema {
     'basic.musicDetailAwake': boolean;
     /** 正在播放页：每次进入时先显示哪一屏 */
     'musicDetail.defaultView': 'cover' | 'lyric';
+    /** 榜单 / 推荐歌单：横屏图标排布；竖屏始终保持原来的两列图标 */
+    'interface.playlistLayout': 'grid4' | 'grid5' | 'grid6' | 'list';
 
     // —— 下载 ——
     /** 下载：最大并发下载数（1–5） */
@@ -225,6 +227,7 @@ export const configDefaults: Partial<ConfigSchema> = {
     'basic.clickMusicInSearch': 'playMusic',
     'basic.musicDetailAwake': false,
     'musicDetail.defaultView': 'cover',
+    'interface.playlistLayout': 'grid4',
     'basic.maxDownload': 3,
     'basic.downloadInterval': 0,
     'basic.defaultDownloadQuality': 'standard',
@@ -330,6 +333,7 @@ export const configRules = {
     'basic.clickMusicInSearch': oneOf('playMusic', 'playMusicAndReplace'),
     'basic.musicDetailAwake': isBoolean,
     'musicDetail.defaultView': oneOf('cover', 'lyric'),
+    'interface.playlistLayout': oneOf('grid4', 'grid5', 'grid6', 'list'),
     'basic.maxDownload': integerInRange(1, 5),
     'basic.downloadInterval': integerInRange(0, 60_000),
     'basic.defaultDownloadQuality': isQualityKey,

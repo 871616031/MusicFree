@@ -12,13 +12,13 @@ import { useHasCurrentMusic } from '@/core/player';
 import { layout, space } from '@/design';
 import { useGutterExtra } from '@/hooks/useContentColumn';
 import { useEmptyPageContinuation } from '@/hooks/useEmptyPageContinuation';
-import { useFullWidthGridColumns } from '@/hooks/useFullWidthGridColumns';
-import { COVER_GRID_IDEAL_WIDTH } from '@/hooks/useGridColumns';
+import { usePlaylistCollectionLayout } from '@/hooks/usePlaylistCollectionLayout';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
 import { mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
 import { showRecommendTagPanel } from '@/widgets/overlays/RecommendTagPanel';
+import { PlaylistListRow } from '@/widgets/PlaylistListRow';
 
 import { useRecommendPlaylists } from '../hooks/useRecommendPlaylists';
 import { useRecommendTags } from '../hooks/useRecommendTags';
@@ -37,19 +37,34 @@ const EMPTY_ITEMS: readonly PlaylistItemBase[] = [];
 function RecommendCell({
     item,
     onPress,
+    listMode,
 }: {
     item: PlaylistItemBase;
     onPress: (item: PlaylistItemBase) => void;
+    listMode: boolean;
 }) {
     const t = useT();
+    const source = firstNonBlank(item.artwork, item.coverImg);
+    const title = firstNonBlank(item.title) ?? t('media.unknownTitle');
+    const subtitle = firstNonBlank(item.description);
+    if (listMode) {
+        return (
+            <PlaylistListRow
+                source={source}
+                title={title}
+                subtitle={subtitle}
+                onPress={() => onPress(item)}
+            />
+        );
+    }
     return (
         <MediaCard
-            fill
-            source={firstNonBlank(item.artwork, item.coverImg)}
+            source={source}
             fallbackIcon="list-music"
-            title={firstNonBlank(item.title) ?? t('media.unknownTitle')}
-            subtitle={firstNonBlank(item.description)}
+            title={title}
+            subtitle={subtitle}
             onPress={() => onPress(item)}
+            fill
         />
     );
 }
@@ -93,9 +108,10 @@ export function RecommendSourceView({ plugin }: { plugin: Plugin }) {
         }
         return out;
     }, [listQuery.data]);
-    const { columns, onLayout: onGridLayout } = useFullWidthGridColumns(
-        COVER_GRID_IDEAL_WIDTH,
-    );
+    const { layout: collectionLayout, onLayout: onGridLayout } =
+        usePlaylistCollectionLayout();
+    const { columns, mode } = collectionLayout;
+    const listMode = mode === 'list';
     const gridRows = useMemo(
         () => toGridRows(items, columns),
         [items, columns],
@@ -140,7 +156,7 @@ export function RecommendSourceView({ plugin }: { plugin: Plugin }) {
     // 补齐空格占位：末行不满时每格仍是 1/columns 宽，与上面的行对齐
     const renderRow = useCallback(
         ({ item: row }: { item: PlaylistItemBase[] }) => (
-            <View style={styles.row}>
+            <View style={[styles.row, listMode && styles.listRow]}>
                 {Array.from({ length: columns }, (_, i) => {
                     const cell = row[i];
                     return (
@@ -149,6 +165,7 @@ export function RecommendSourceView({ plugin }: { plugin: Plugin }) {
                                 <RecommendCell
                                     item={cell}
                                     onPress={openPlaylist}
+                                    listMode={listMode}
                                 />
                             ) : null}
                         </View>
@@ -156,7 +173,7 @@ export function RecommendSourceView({ plugin }: { plugin: Plugin }) {
                 })}
             </View>
         ),
-        [openPlaylist, columns],
+        [openPlaylist, columns, listMode],
     );
 
     // 平板：行自带 16 内距，再补 16 落到内容线 32（手机 gutterExtra 为 undefined、不变）
@@ -290,6 +307,9 @@ const styles = StyleSheet.create({
         paddingBottom: space.md,
     },
     cell: { flex: 1 },
+    listRow: {
+        paddingHorizontal: 0,
+    },
     footer: {
         minHeight: layout.hitTarget,
         alignItems: 'center',
